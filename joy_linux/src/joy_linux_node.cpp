@@ -45,6 +45,7 @@
 #include <string>
 
 #include <diagnostic_updater/diagnostic_updater.hpp>
+#include <rclcpp/executors/single_threaded_executor.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include <sensor_msgs/msg/joy.hpp>
 #include <sensor_msgs/msg/joy_feedback_array.hpp>
@@ -195,6 +196,8 @@ public:
     (void)argv;
 
     node_ = std::make_shared<rclcpp::Node>("joy_node");
+    rclcpp::executors::SingleThreadedExecutor executor;
+    executor.add_node(node_);
 
     diagnostic_ = std::make_shared<diagnostic_updater::Updater>(node_);
     diagnostic_->add("Joystick Driver Status", this, &Joystick::diagnostics);
@@ -308,7 +311,7 @@ public:
         } else {
           timeout = std::chrono::milliseconds(1000);
         }
-        rclcpp::spin_until_future_complete(node_, dummy_future, timeout);
+        executor.spin_until_future_complete(dummy_future, timeout);
         if (!rclcpp::ok()) {
           goto cleanup;
         }
@@ -379,7 +382,7 @@ public:
       joy_msg->header.frame_id = "joy";
 
       while (rclcpp::ok()) {
-        rclcpp::spin_some(node_);
+        executor.spin_some();
 
         bool publish_now = false;
         bool publish_soon = false;
@@ -532,8 +535,8 @@ public:
 
       close(ff_fd_);
       close(joy_fd);
-      rclcpp::spin_some(node_);
       if (rclcpp::ok()) {
+        executor.spin_some();
         RCLCPP_ERROR(
           node_->get_logger(), "Connection to joystick device lost unexpectedly. Will reopen.");
       }

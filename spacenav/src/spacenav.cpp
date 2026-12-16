@@ -34,6 +34,7 @@
 #include "spacenav/spacenav.hpp"
 
 #include <chrono>
+#include <cmath>
 #include <functional>
 #include <memory>
 #include <utility>
@@ -221,17 +222,17 @@ void Spacenav::poll_spacenav()
 
         if (++no_motion_count > static_count_threshold) {
           if (zero_when_static ||
-            (fabs(normed_vx) < static_trans_deadband &&
-            fabs(normed_vy) < static_trans_deadband &&
-            fabs(normed_vz) < static_trans_deadband))
+            (std::fabs(normed_vx) < static_trans_deadband &&
+            std::fabs(normed_vy) < static_trans_deadband &&
+            std::fabs(normed_vz) < static_trans_deadband))
           {
             normed_vx = normed_vy = normed_vz = 0;
           }
 
           if (zero_when_static ||
-            (fabs(normed_wx) < static_rot_deadband &&
-            fabs(normed_wy) < static_rot_deadband &&
-            fabs(normed_wz) < static_rot_deadband))
+            (std::fabs(normed_wx) < static_rot_deadband &&
+            std::fabs(normed_wy) < static_rot_deadband &&
+            std::fabs(normed_wz) < static_rot_deadband))
           {
             normed_wx = normed_wy = normed_wz = 0;
           }
