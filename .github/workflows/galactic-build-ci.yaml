@@ -1,0 +1,45 @@
+name: Galactic Build
+
+on:
+  pull_request:
+    branches: [galactic-devel]
+  push:
+    branches: [galactic-devel]
+
+permissions:
+  contents: read
+
+jobs:
+  build-galactic:
+    runs-on: ubuntu-22.04
+    container:
+      image: ros:galactic-ros-base-focal
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install build tools
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git python3-colcon-common-extensions
+      - uses: actions/checkout@v6
+      - name: Build and test ROS 2 packages
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          packages=(joy joy_linux sdl2_vendor spacenav wiimote wiimote_msgs)
+          rosdep update --include-eol-distros --rosdistro "$ROS_DISTRO"
+          rosdep install -y --ignore-src --rosdistro "$ROS_DISTRO" --from-paths "${packages[@]}"
+          # shellcheck source=/dev/null
+          source "/opt/ros/$ROS_DISTRO/setup.bash"
+          colcon build --symlink-install --packages-select "${packages[@]}"
+          colcon test --packages-select "${packages[@]}"
+          colcon test-result --verbose
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: colcon-logs
+          path: log/
