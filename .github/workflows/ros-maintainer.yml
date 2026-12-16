@@ -1,0 +1,81 @@
+name: ROS Maintainer
+
+on:
+  issues:
+    types: [opened]
+  workflow_run:
+    workflows: [ROS Maintainer PR Signal, Humble Build, Jazzy Build, Kilted Build, Rolling Build]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  triage:
+    if: vars.ROS_MAINTAINER_ENABLED != 'false' && github.event_name == 'issues' && github.event.sender.type == 'User'
+    permissions:
+      actions: read
+      checks: read
+      contents: read
+      id-token: write
+      issues: write
+      pull-requests: write
+    uses: JWhitleyWork/ros-maintainer-workflows/.github/workflows/ros-issue-triage.lock.yml@051a10adce1510c228dff8a0a658c3ebb21ca880 # v0.1.0
+    with:
+      issue_number: ${{ github.event.issue.number }}
+      labels: bug, enhancement, question
+    secrets:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+
+  resolve:
+    if: >-
+      vars.ROS_MAINTAINER_ENABLED != 'false' &&
+      github.event_name == 'workflow_run' &&
+      (
+        (github.event.workflow_run.path == '.github/workflows/ros-maintainer-pr-signal.yml' &&
+         github.event.workflow_run.conclusion == 'success' &&
+         github.event.workflow_run.event == 'pull_request') ||
+        ((github.event.workflow_run.path == '.github/workflows/humble-build-ci.yaml' ||
+          github.event.workflow_run.path == '.github/workflows/jazzy-build-ci.yaml' ||
+          github.event.workflow_run.path == '.github/workflows/kilted-build-ci.yaml' ||
+          github.event.workflow_run.path == '.github/workflows/rolling-build-ci.yaml') &&
+         (github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'timed_out'))
+      ) &&
+      !startsWith(github.event.workflow_run.head_branch, 'ros-ci-fix/')
+    permissions:
+      pull-requests: read
+    uses: JWhitleyWork/ros-maintainer-workflows/.github/workflows/resolve-source-run.yml@051a10adce1510c228dff8a0a658c3ebb21ca880 # v0.1.0
+
+  review:
+    needs: resolve
+    if: github.event.workflow_run.path == '.github/workflows/ros-maintainer-pr-signal.yml' && needs.resolve.outputs.pr_number != '0'
+    permissions:
+      actions: read
+      checks: read
+      contents: read
+      id-token: write
+      issues: write
+      pull-requests: write
+    uses: JWhitleyWork/ros-maintainer-workflows/.github/workflows/ros-pr-review.lock.yml@051a10adce1510c228dff8a0a658c3ebb21ca880 # v0.1.0
+    with:
+      pr_number: ${{ fromJSON(needs.resolve.outputs.pr_number) }}
+      head_sha: ${{ needs.resolve.outputs.head_sha }}
+    secrets:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+
+  diagnose:
+    needs: resolve
+    if: github.event.workflow_run.path != '.github/workflows/ros-maintainer-pr-signal.yml' && needs.resolve.outputs.head_sha != ''
+    permissions:
+      actions: read
+      checks: read
+      contents: write
+      id-token: write
+      issues: write
+      pull-requests: write
+    uses: JWhitleyWork/ros-maintainer-workflows/.github/workflows/ros-ci-diagnosis.lock.yml@051a10adce1510c228dff8a0a658c3ebb21ca880 # v0.1.0
+    with:
+      run_id: ${{ format('{0}', github.event.workflow_run.id) }}
+      pr_number: ${{ fromJSON(needs.resolve.outputs.pr_number) }}
+      head_sha: ${{ needs.resolve.outputs.head_sha }}
+    secrets:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
