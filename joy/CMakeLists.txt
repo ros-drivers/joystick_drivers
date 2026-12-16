@@ -21,12 +21,8 @@ add_library(joy SHARED src/joy.cpp)
 target_include_directories(joy PUBLIC
   "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
   "$<INSTALL_INTERFACE:include/${PROJECT_NAME}>")
-target_link_libraries(joy PUBLIC
-  rclcpp::rclcpp
-  ${sensor_msgs_TARGETS}
-  SDL2::SDL2)
-target_link_libraries(joy PRIVATE
-  rclcpp_components::component)
+ament_target_dependencies(joy PUBLIC rclcpp rclcpp_components sensor_msgs)
+target_link_libraries(joy PUBLIC SDL2::SDL2)
 install(TARGETS joy EXPORT export_joy
   LIBRARY DESTINATION lib
   ARCHIVE DESTINATION lib
@@ -40,12 +36,8 @@ add_library(game_controller SHARED src/game_controller.cpp)
 target_include_directories(game_controller PUBLIC
   "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
   "$<INSTALL_INTERFACE:include/${PROJECT_NAME}>")
-target_link_libraries(game_controller PUBLIC
-  rclcpp::rclcpp
-  ${sensor_msgs_TARGETS}
-  SDL2::SDL2)
-target_link_libraries(game_controller PRIVATE
-  rclcpp_components::component)
+ament_target_dependencies(game_controller PUBLIC rclcpp rclcpp_components sensor_msgs)
+target_link_libraries(game_controller PUBLIC SDL2::SDL2)
 install(TARGETS game_controller EXPORT export_game_controller
   LIBRARY DESTINATION lib
   ARCHIVE DESTINATION lib

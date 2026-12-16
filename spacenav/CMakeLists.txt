@@ -28,16 +28,8 @@ target_include_directories(spacenav PUBLIC
   $<INSTALL_INTERFACE:include/${PROJECT_NAME}>
   ${spnav_INCLUDE_DIR})
 
-target_link_libraries(spacenav PUBLIC
-  ${geometry_msgs_TARGETS}
-  rclcpp::rclcpp
-  ${sensor_msgs_TARGETS}
-  spnav
-)
-
-target_link_libraries(spacenav PRIVATE
-  rclcpp_components::component
-)
+ament_target_dependencies(spacenav PUBLIC geometry_msgs rclcpp rclcpp_components sensor_msgs)
+target_link_libraries(spacenav PUBLIC spnav)
 
 install(TARGETS spacenav EXPORT export_spacenav
   ARCHIVE DESTINATION lib
