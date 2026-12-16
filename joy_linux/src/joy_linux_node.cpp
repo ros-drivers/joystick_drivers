@@ -311,7 +311,7 @@ public:
         } else {
           timeout = std::chrono::milliseconds(1000);
         }
-        rclcpp::spin_until_future_complete(node_, dummy_future, timeout);
+        executor.spin_until_future_complete(dummy_future, timeout);
         if (!rclcpp::ok()) {
           goto cleanup;
         }
