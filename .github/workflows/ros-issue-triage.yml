@@ -1,0 +1,21 @@
+name: ROS Issue Triage
+
+on:
+  issues:
+    types: [opened]
+
+jobs:
+  triage:
+    permissions:
+      actions: read
+      checks: read
+      contents: read
+      id-token: write
+      issues: write
+      pull-requests: write
+    uses: JWhitleyWork/ros-maintainer-workflows/.github/workflows/issue-triage.yml@3efe5168cf519866ff77bd0d52a9dc3198ec64e0 # v0.3.0
+    with:
+      engine: ${{ vars.ROS_MAINTAINER_ENGINE || 'codex' }}
+    secrets:
+      model_api_key: ${{ secrets.ROS_MAINTAINER_MODEL_API_KEY || ((vars.ROS_MAINTAINER_ENGINE || 'codex') == 'codex' && secrets.OPENAI_API_KEY) || '' }}
+      detector_api_key: ${{ vars.ROS_MAINTAINER_ENGINE == 'gemini' && secrets.OPENAI_API_KEY || '' }}
