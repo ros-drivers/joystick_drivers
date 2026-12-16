@@ -1,8 +1,10 @@
 name: Kilted Build
 
 on:
-  - pull_request
-  - push
+  pull_request:
+    branches: [kilted-devel]
+  push:
+    branches: [kilted-devel]
 
 jobs:
   build-kilted:
