@@ -1,8 +1,10 @@
 name: Rolling Build
 
 on:
-  - pull_request
-  - push
+  pull_request:
+    branches: [ros2]
+  push:
+    branches: [ros2]
 
 jobs:
   build-rolling:
@@ -10,10 +12,10 @@ jobs:
     strategy:
       fail-fast: false
     container:
-      image: rostooling/setup-ros-docker:ubuntu-noble-ros-rolling-desktop-latest
+      image: rostooling/setup-ros-docker:ubuntu-resolute-ros-rolling-desktop-latest
     steps:
     - name: Run Tests
-      uses: ros-tooling/action-ros-ci@0.4.5
+      uses: ros-tooling/action-ros-ci@0.4.8
       id: rolling_action_ros_ci_step
       with:
         package-name: |
@@ -25,7 +27,7 @@ jobs:
           wiimote_msgs
         target-ros2-distro: rolling
     - name: Upload logs
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v6
       with:
         name: colcon-logs
         path: ${{ steps.rolling_action_ros_ci_step.outputs.ros-workspace-directory-name }}/log
