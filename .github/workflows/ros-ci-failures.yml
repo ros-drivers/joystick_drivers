@@ -15,7 +15,7 @@ jobs:
       id-token: write
       issues: write
       pull-requests: write
-    uses: JWhitleyWork/ros-maintainer-workflows/.github/workflows/ci-failures.yml@dacde2357940fde029d5fe60fe7cc095d190e295 # v0.3.1
+    uses: JWhitleyWork/ros-maintainer-workflows/.github/workflows/ci-failures.yml@bea47533e3dab939c4b554b653bffefdafd7cd78 # v0.3.4
     with:
       engine: ${{ vars.ROS_MAINTAINER_ENGINE || 'codex' }}
       ci_workflows: '[".github/workflows/humble-build-ci.yaml", ".github/workflows/jazzy-build-ci.yaml", ".github/workflows/kilted-build-ci.yaml", ".github/workflows/rolling-build-ci.yaml"]'
