@@ -15,7 +15,7 @@ jobs:
       id-token: write
       issues: write
       pull-requests: write
-    uses: JWhitleyWork/ros-maintainer-workflows/.github/workflows/pr-review.yml@34d1e594281bbdef9204bb8e5f8e956684d907ea # v0.3.2
+    uses: JWhitleyWork/ros-maintainer-workflows/.github/workflows/pr-review.yml@ad67f444abdfa8d59bfbbbbd4a9a50000c2116a9 # v0.3.3
     with:
       engine: ${{ vars.ROS_MAINTAINER_ENGINE || 'codex' }}
       review_workflow: .github/workflows/jazzy-build-ci.yaml
