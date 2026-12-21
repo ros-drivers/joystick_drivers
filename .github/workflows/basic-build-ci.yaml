@@ -25,8 +25,8 @@ jobs:
     - name: Install Prerequisites
       run: |
         bash -c 'source /opt/ros/$ROS_DISTRO/setup.bash; \
-        apt-get update && rosdep update; \
-        rosdep install --from-paths src --ignore-src -y'
+        apt-get update && rosdep update --include-eol-distros; \
+        rosdep install --include-eol-distros --from-paths src --ignore-src -y'
     - name: Build Workspace
       run: |
         bash -c 'source /opt/ros/$ROS_DISTRO/setup.bash; \
