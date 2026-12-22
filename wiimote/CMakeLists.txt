@@ -101,11 +101,13 @@ install(PROGRAMS nodes/feedback_tester.py
 
 ament_export_targets(export_wiimote)
 ament_export_dependencies(
+  "geometry_msgs"
   "rclcpp"
+  "rclcpp_lifecycle"
   "sensor_msgs"
   "std_msgs"
   "std_srvs"
-  "wiimote"
+  "wiimote_msgs"
 )
 
 ament_package(

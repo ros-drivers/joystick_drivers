@@ -58,7 +58,9 @@ install(DIRECTORY
 
 ament_export_targets(export_spacenav)
 ament_export_dependencies(
-  ${THIS_PACKAGE_INCLUDE_DEPENDS}
+  geometry_msgs
+  rclcpp
+  sensor_msgs
 )
 
 if(BUILD_TESTING)
